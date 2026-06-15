@@ -5,13 +5,10 @@
 #include <vector>
 #include <string>
 
-#if defined(__linux__)
+// std::filesystem is standard in C++17 across libstdc++, libc++ and MSVC.
+// (The old code used the libc++-internal std::__fs::filesystem on Apple,
+// which is non-portable and breaks under other standard libraries.)
 namespace fs = std::filesystem;
-#elif defined(_WIN32)
-namespace fs = std::filesystem;
-#elif defined(__APPLE__)
-namespace fs = std::__fs::filesystem;
-#endif
 
 std::vector<std::string> read_files(const std::string& directoryPath) {
     std::vector<std::string> filePaths;
@@ -27,7 +24,10 @@ std::vector<std::string> read_files(const std::string& directoryPath) {
 
 void create_directories_from_path(const std::string& filePath) {
     fs::path path(filePath);
-    fs::create_directories(path.parent_path());
+    fs::path parent = path.parent_path();
+    if (!parent.empty()) {
+        fs::create_directories(parent);
+    }
 }
 
 void write_file(const std::string& filePath, const std::string& content) {
@@ -40,4 +40,26 @@ void write_file(const std::string& filePath, const std::string& content) {
 
     file.write(content.c_str(), content.size());
     file.close();
+}
+
+std::string to_portable_path(const std::string& path) {
+    std::string result = path;
+    for (char& c : result) {
+        if (c == '\\') {
+            c = '/';
+        }
+    }
+    return result;
+}
+
+std::string from_portable_path(const std::string& path) {
+    std::string result = path;
+#if defined(_WIN32)
+    for (char& c : result) {
+        if (c == '/') {
+            c = '\\';
+        }
+    }
+#endif
+    return result;
 }
