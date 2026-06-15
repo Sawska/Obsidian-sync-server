@@ -2,33 +2,16 @@
 #define SERVERFILE_H
 
 #include <iostream>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <unistd.h>
 #include <stdexcept>
 #include <string>
 #include <fstream>
+#include "Net.h"
 #include "SyncFileReader.h"
-#include <arpa/inet.h>  
-#include <cstring>      
-#include <stdexcept>    
-#include <iostream>     
-
-
-#if defined(__linux__)
-#define ADDR "192.168.1.7"
-#elif defined(_WIN32)
-#define ADDR "127.0.0.1"  // Default to localhost for Windows
-#elif defined(__APPLE__)
-#define ADDR "192.168.1.2"  // Use the correct address for Mac
-#else
-#define ADDR "192.168.1.7"  // Default to localhost for other OS
-#endif
 
 class ServerFile {
 private:
-    int serverSocket;
-    int clientSocket;
+    socket_t serverSocket;
+    socket_t clientSocket;
     sockaddr_in serverAddress;
 
 public:
